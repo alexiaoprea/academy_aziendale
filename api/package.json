@@ -1,0 +1,24 @@
+{
+  "name": "app-academy-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API REST semplificata per Academy aziendale (autenticazione e base backend)",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=../.env server.js",
+    "dev": "node --watch --env-file-if-exists=../.env server.js",
+    "db:migrate": "node --env-file-if-exists=../.env migrate.js",
+    "db:seed": "node --env-file-if-exists=../.env seed.js"
+  },
+  "engines": {
+    "node": ">=22.9"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.13.0",
+    "swagger-ui-express": "^5.0.1"
+  }
+}

@@ -1,0 +1,523 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Academy Aziendale API",
+    "version": "1.0.0",
+    "description": "API REST per la gestione di percorsi formativi interni: autenticazione JWT, catalogo corsi, categorie, assegnazioni e statistiche. Utenti seed (password `Password123!`): Referente `laura.bianchi@azienda.example`, Dipendente `mario.rossi@azienda.example`."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Server corrente"
+    }
+  ],
+  "tags": [
+    { "name": "Utenti", "description": "Registrazione, autenticazione JWT e anagrafica" },
+    { "name": "Categorie", "description": "Categorie del catalogo corsi" },
+    { "name": "Corsi", "description": "Gestione catalogo corsi interni" },
+    { "name": "Assegnazioni", "description": "Assegnazione corsi ai dipendenti e ciclo di vita" },
+    { "name": "Statistiche", "description": "KPI e riepilogo formativo (solo Referente Academy)" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Errore": {
+        "type": "object",
+        "properties": {
+          "errore": { "type": "string", "example": "Messaggio di errore" }
+        }
+      },
+      "Utente": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 3 },
+          "nome": { "type": "string", "example": "Mario" },
+          "cognome": { "type": "string", "example": "Rossi" },
+          "email": { "type": "string", "format": "email", "example": "mario.rossi@azienda.example" },
+          "ruolo": { "type": "string", "enum": ["Dipendente", "Referente Academy"] }
+        }
+      },
+      "Dipendente": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 3 },
+          "nome": { "type": "string", "example": "Mario" },
+          "cognome": { "type": "string", "example": "Rossi" },
+          "email": { "type": "string", "format": "email", "example": "mario.rossi@azienda.example" }
+        }
+      },
+      "Categoria": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "nome": { "type": "string", "example": "Sicurezza e Compliance" }
+        }
+      },
+      "Corso": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "titolo": { "type": "string", "example": "Sicurezza sul lavoro D.Lgs. 81/08" },
+          "descrizione": { "type": "string" },
+          "categoria_id": { "type": "integer", "example": 1 },
+          "categoria_nome": { "type": "string", "example": "Sicurezza e Compliance" },
+          "durata_ore": { "type": "number", "example": 8 },
+          "obbligatorio": { "type": "boolean", "example": true },
+          "attivo": { "type": "boolean", "example": true },
+          "data_creazione": { "type": "string", "format": "date-time" },
+          "numero_assegnazioni": { "type": "integer", "example": 3 }
+        }
+      },
+      "CorsoInput": {
+        "type": "object",
+        "required": ["titolo", "categoria_id", "durata_ore"],
+        "properties": {
+          "titolo": { "type": "string", "example": "Kubernetes Fondamenti" },
+          "descrizione": { "type": "string", "example": "Orchestrazione container in produzione." },
+          "categoria_id": { "type": "integer", "example": 4 },
+          "durata_ore": { "type": "number", "example": 10.5 },
+          "obbligatorio": { "type": "boolean", "default": false },
+          "attivo": { "type": "boolean", "default": true }
+        }
+      },
+      "Assegnazione": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "corso_id": { "type": "integer", "example": 1 },
+          "corso_titolo": { "type": "string" },
+          "corso_durata_ore": { "type": "number" },
+          "corso_obbligatorio": { "type": "boolean" },
+          "corso_attivo": { "type": "boolean" },
+          "categoria_id": { "type": "integer" },
+          "categoria_nome": { "type": "string" },
+          "utente_id": { "type": "integer", "example": 3 },
+          "dipendente_nome": { "type": "string" },
+          "dipendente_cognome": { "type": "string" },
+          "dipendente_email": { "type": "string" },
+          "assegnato_da_id": { "type": "integer", "nullable": true },
+          "assegnato_da_nome": { "type": "string", "nullable": true },
+          "assegnato_da_cognome": { "type": "string", "nullable": true },
+          "data_assegnazione": { "type": "string", "format": "date", "example": "2026-12-01" },
+          "data_scadenza": { "type": "string", "format": "date", "example": "2026-12-28" },
+          "stato": { "type": "string", "enum": ["Assegnato", "Completato", "Scaduto", "Annullato"] },
+          "data_completamento": { "type": "string", "format": "date", "nullable": true }
+        }
+      },
+      "Kpi": {
+        "type": "object",
+        "properties": {
+          "totale_assegnazioni": { "type": "integer" },
+          "assegnati": { "type": "integer" },
+          "completati": { "type": "integer" },
+          "scaduti": { "type": "integer" },
+          "annullati": { "type": "integer" },
+          "tasso_completamento": { "type": "number" },
+          "ore_formazione_completate": { "type": "number" },
+          "corsi_attivi": { "type": "integer" },
+          "dipendenti_totali": { "type": "integer" }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/utenti/register": {
+      "post": {
+        "tags": ["Utenti"],
+        "summary": "Registrazione nuovo dipendente (pubblica)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["nome", "cognome", "email", "password"],
+                "properties": {
+                  "nome": { "type": "string", "example": "Anna" },
+                  "cognome": { "type": "string", "example": "Gallo" },
+                  "email": { "type": "string", "format": "email", "example": "anna.gallo@azienda.example" },
+                  "password": { "type": "string", "minLength": 8, "example": "Password123!" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Utente registrato", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Utente" } } } },
+          "400": { "description": "Dati non validi", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Errore" } } } },
+          "409": { "description": "Email già registrata", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Errore" } } } }
+        }
+      }
+    },
+    "/api/utenti/login": {
+      "post": {
+        "tags": ["Utenti"],
+        "summary": "Login e rilascio token JWT (pubblica)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": { "type": "string", "format": "email", "example": "laura.bianchi@azienda.example" },
+                  "password": { "type": "string", "example": "Password123!" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Autenticazione riuscita",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "token": { "type": "string" },
+                    "utente": { "$ref": "#/components/schemas/Utente" }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Credenziali non valide", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Errore" } } } }
+        }
+      }
+    },
+    "/api/utenti/logout": {
+      "post": {
+        "tags": ["Utenti"],
+        "summary": "Logout utente autenticato",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Logout effettuato" },
+          "401": { "description": "Token mancante o non valido" }
+        }
+      }
+    },
+    "/api/utenti/me": {
+      "get": {
+        "tags": ["Utenti"],
+        "summary": "Profilo utente autenticato",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Profilo utente", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Utente" } } } },
+          "401": { "description": "Token mancante o non valido" }
+        }
+      }
+    },
+    "/api/utenti/dipendenti": {
+      "get": {
+        "tags": ["Utenti"],
+        "summary": "Elenco dipendenti (solo Referente Academy)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Lista dipendenti", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Dipendente" } } } } },
+          "403": { "description": "Ruolo non autorizzato" }
+        }
+      }
+    },
+    "/api/categorie": {
+      "get": {
+        "tags": ["Categorie"],
+        "summary": "Elenco categorie corso",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Lista categorie", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Categoria" } } } } }
+        }
+      },
+      "post": {
+        "tags": ["Categorie"],
+        "summary": "Crea nuova categoria (solo Referente Academy)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["nome"],
+                "properties": {
+                  "nome": { "type": "string", "example": "Project Management" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Categoria creata", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Categoria" } } } },
+          "400": { "description": "Nome non valido" },
+          "403": { "description": "Ruolo non autorizzato" },
+          "409": { "description": "Categoria già esistente" }
+        }
+      }
+    },
+    "/api/corsi": {
+      "get": {
+        "tags": ["Corsi"],
+        "summary": "Elenco corsi (i Dipendenti vedono solo i corsi attivi)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "categoria_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "obbligatorio", "in": "query", "schema": { "type": "boolean" } },
+          { "name": "attivo", "in": "query", "description": "Usato solo dal Referente Academy", "schema": { "type": "boolean" } },
+          { "name": "q", "in": "query", "description": "Ricerca su titolo e descrizione", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Catalogo corsi", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Corso" } } } } }
+        }
+      },
+      "post": {
+        "tags": ["Corsi"],
+        "summary": "Crea un nuovo corso (solo Referente Academy)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CorsoInput" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Corso creato", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Corso" } } } },
+          "400": { "description": "Dati non validi" },
+          "403": { "description": "Ruolo non autorizzato" }
+        }
+      }
+    },
+    "/api/corsi/{id}": {
+      "get": {
+        "tags": ["Corsi"],
+        "summary": "Dettaglio corso per ID",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": {
+          "200": { "description": "Dettaglio corso", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Corso" } } } },
+          "404": { "description": "Corso non trovato" }
+        }
+      },
+      "put": {
+        "tags": ["Corsi"],
+        "summary": "Modifica un corso (solo Referente Academy)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CorsoInput" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Corso aggiornato", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Corso" } } } },
+          "403": { "description": "Ruolo non autorizzato" },
+          "404": { "description": "Corso non trovato" }
+        }
+      },
+      "delete": {
+        "tags": ["Corsi"],
+        "summary": "Elimina un corso senza assegnazioni (solo Referente Academy)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": {
+          "200": { "description": "Corso eliminato" },
+          "403": { "description": "Ruolo non autorizzato" },
+          "404": { "description": "Corso non trovato" },
+          "409": { "description": "Corso collegato ad assegnazioni esistenti" }
+        }
+      }
+    },
+    "/api/corsi/{id}/disattiva": {
+      "put": {
+        "tags": ["Corsi"],
+        "summary": "Disattiva un corso (solo Referente Academy)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": {
+          "200": { "description": "Corso disattivato", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Corso" } } } },
+          "403": { "description": "Ruolo non autorizzato" },
+          "404": { "description": "Corso non trovato" }
+        }
+      }
+    },
+    "/api/corsi/{id}/riattiva": {
+      "put": {
+        "tags": ["Corsi"],
+        "summary": "Riattiva un corso disattivato (solo Referente Academy)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": {
+          "200": { "description": "Corso riattivato", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Corso" } } } },
+          "403": { "description": "Ruolo non autorizzato" },
+          "404": { "description": "Corso non trovato" }
+        }
+      }
+    },
+    "/api/assegnazioni-corsi": {
+      "get": {
+        "tags": ["Assegnazioni"],
+        "summary": "Elenco assegnazioni (aggiorna automaticamente gli Scaduto)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "stato", "in": "query", "schema": { "type": "string", "enum": ["Assegnato", "Completato", "Scaduto", "Annullato"] } },
+          { "name": "categoria_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "corso_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "utente_id", "in": "query", "description": "Usato dal Referente Academy", "schema": { "type": "integer" } },
+          { "name": "q", "in": "query", "description": "Ricerca su titolo corso o nome/cognome dipendente", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Elenco assegnazioni", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Assegnazione" } } } } }
+        }
+      },
+      "post": {
+        "tags": ["Assegnazioni"],
+        "summary": "Assegna un corso attivo a un dipendente (solo Referente Academy)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["corso_id", "utente_id", "data_scadenza"],
+                "properties": {
+                  "corso_id": { "type": "integer", "example": 11 },
+                  "utente_id": { "type": "integer", "example": 3 },
+                  "data_assegnazione": { "type": "string", "format": "date", "example": "2026-12-14" },
+                  "data_scadenza": { "type": "string", "format": "date", "example": "2026-12-31" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Assegnazione creata", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Assegnazione" } } } },
+          "400": { "description": "Dati non validi o corso disattivato" },
+          "403": { "description": "Ruolo non autorizzato" },
+          "409": { "description": "Assegnazione attiva già presente" }
+        }
+      }
+    },
+    "/api/assegnazioni-corsi/{id}": {
+      "get": {
+        "tags": ["Assegnazioni"],
+        "summary": "Dettaglio assegnazione per ID",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": {
+          "200": { "description": "Dettaglio assegnazione", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Assegnazione" } } } },
+          "403": { "description": "Accesso negato" },
+          "404": { "description": "Assegnazione non trovata" }
+        }
+      },
+      "put": {
+        "tags": ["Assegnazioni"],
+        "summary": "Modifica assegnazione / proroga scadenza (solo Referente Academy)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "corso_id": { "type": "integer" },
+                  "utente_id": { "type": "integer" },
+                  "data_assegnazione": { "type": "string", "format": "date" },
+                  "data_scadenza": { "type": "string", "format": "date", "example": "2027-01-15" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Assegnazione aggiornata", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Assegnazione" } } } },
+          "403": { "description": "Ruolo non autorizzato" },
+          "404": { "description": "Assegnazione non trovata" },
+          "409": { "description": "Assegnazione già completata o annullata" }
+        }
+      },
+      "delete": {
+        "tags": ["Assegnazioni"],
+        "summary": "Elimina assegnazione (solo Referente Academy)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": {
+          "200": { "description": "Assegnazione eliminata" },
+          "403": { "description": "Ruolo non autorizzato" },
+          "404": { "description": "Assegnazione non trovata" }
+        }
+      }
+    },
+    "/api/assegnazioni-corsi/{id}/completa": {
+      "put": {
+        "tags": ["Assegnazioni"],
+        "summary": "Segna come completato (solo Dipendente assegnatario)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": {
+          "200": { "description": "Assegnazione completata", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Assegnazione" } } } },
+          "403": { "description": "Non sei il dipendente assegnatario" },
+          "404": { "description": "Assegnazione non trovata" },
+          "409": { "description": "Stato non completabile (già completato, scaduto o annullato)" }
+        }
+      }
+    },
+    "/api/assegnazioni-corsi/{id}/annulla": {
+      "put": {
+        "tags": ["Assegnazioni"],
+        "summary": "Annulla assegnazione (solo Referente Academy)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": {
+          "200": { "description": "Assegnazione annullata", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Assegnazione" } } } },
+          "403": { "description": "Ruolo non autorizzato" },
+          "404": { "description": "Assegnazione non trovata" },
+          "409": { "description": "Assegnazione già completata o annullata" }
+        }
+      }
+    },
+    "/api/statistiche/riepilogo": {
+      "get": {
+        "tags": ["Statistiche"],
+        "summary": "Riepilogo completo: KPI, per mese, per categoria e per dipendente (solo Referente Academy)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "mese", "in": "query", "description": "Formato YYYY-MM", "schema": { "type": "string", "example": "2026-12" } },
+          { "name": "categoria_id", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Riepilogo statistiche" },
+          "403": { "description": "Ruolo non autorizzato" }
+        }
+      }
+    },
+    "/api/statistiche/kpi": {
+      "get": {
+        "tags": ["Statistiche"],
+        "summary": "Indicatori KPI sintetici (solo Referente Academy)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "mese", "in": "query", "description": "Formato YYYY-MM", "schema": { "type": "string", "example": "2026-12" } },
+          { "name": "categoria_id", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "KPI", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Kpi" } } } },
+          "403": { "description": "Ruolo non autorizzato" }
+        }
+      }
+    }
+  }
+}

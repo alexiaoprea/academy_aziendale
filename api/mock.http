@@ -1,0 +1,274 @@
+@baseUrl = http://localhost:3000/api
+@emailDipendente = mario.rossi@azienda.example
+@emailReferente = laura.bianchi@azienda.example
+@password = Password123!
+@tokenDipendente = {{loginDipendente.response.body.token}}
+@tokenReferente = {{loginReferente.response.body.token}}
+
+### =========================================================
+### UTENTI E AUTENTICAZIONE
+### =========================================================
+
+### Registrazione nuovo dipendente
+POST {{baseUrl}}/utenti/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "nome": "Anna",
+  "cognome": "Gallo",
+  "email": "anna.gallo.{{$timestamp}}@azienda.example",
+  "password": "Password123!"
+}
+
+### Login Dipendente
+# @name loginDipendente
+POST {{baseUrl}}/utenti/login
+Content-Type: application/json
+Accept: application/json
+
+{
+  "email": "{{emailDipendente}}",
+  "password": "{{password}}"
+}
+
+### Login Referente Academy
+# @name loginReferente
+POST {{baseUrl}}/utenti/login
+Content-Type: application/json
+Accept: application/json
+
+{
+  "email": "{{emailReferente}}",
+  "password": "{{password}}"
+}
+
+### Profilo utente collegato (/me)
+GET {{baseUrl}}/utenti/me
+Authorization: Bearer {{tokenDipendente}}
+Accept: application/json
+
+### Profilo senza token (atteso 401)
+GET {{baseUrl}}/utenti/me
+Accept: application/json
+
+### Logout
+POST {{baseUrl}}/utenti/logout
+Authorization: Bearer {{tokenDipendente}}
+Accept: application/json
+
+### Elenco dipendenti (solo Referente Academy - atteso 200)
+GET {{baseUrl}}/utenti/dipendenti
+Authorization: Bearer {{tokenReferente}}
+Accept: application/json
+
+### Elenco dipendenti come Dipendente (atteso 403)
+GET {{baseUrl}}/utenti/dipendenti
+Authorization: Bearer {{tokenDipendente}}
+Accept: application/json
+
+### =========================================================
+### CATEGORIE CORSO
+### =========================================================
+
+### Elenco categorie
+GET {{baseUrl}}/categorie
+Authorization: Bearer {{tokenDipendente}}
+Accept: application/json
+
+### Crea nuova categoria (solo Referente Academy - atteso 201)
+# @name creaCategoria
+POST {{baseUrl}}/categorie
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "nome": "Project Management {{$timestamp}}"
+}
+
+### Crea categoria come Dipendente (atteso 403)
+POST {{baseUrl}}/categorie
+Authorization: Bearer {{tokenDipendente}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "nome": "Categoria Non Consentita"
+}
+
+### =========================================================
+### CATALOGO CORSI
+### =========================================================
+
+### Elenco corsi (Referente vede anche i disattivati)
+GET {{baseUrl}}/corsi
+Authorization: Bearer {{tokenReferente}}
+Accept: application/json
+
+### Elenco corsi come Dipendente (solo attivi)
+GET {{baseUrl}}/corsi
+Authorization: Bearer {{tokenDipendente}}
+Accept: application/json
+
+### Elenco corsi filtrato per categoria e obbligatorietà
+GET {{baseUrl}}/corsi?categoria_id=1&obbligatorio=true
+Authorization: Bearer {{tokenReferente}}
+Accept: application/json
+
+### Dettaglio corso per ID
+GET {{baseUrl}}/corsi/1
+Authorization: Bearer {{tokenReferente}}
+Accept: application/json
+
+### Crea nuovo corso (solo Referente Academy - atteso 201)
+# @name creaCorso
+POST {{baseUrl}}/corsi
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "titolo": "Kubernetes Fondamenti",
+  "descrizione": "Orchestrazione container in produzione.",
+  "categoria_id": 4,
+  "durata_ore": 10.5,
+  "obbligatorio": false,
+  "attivo": true
+}
+
+### Modifica corso creato (solo Referente Academy)
+PUT {{baseUrl}}/corsi/{{creaCorso.response.body.id}}
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "titolo": "Kubernetes Fondamenti (Aggiornato)",
+  "descrizione": "Orchestrazione container e deploy automatizzato.",
+  "categoria_id": 4,
+  "durata_ore": 12,
+  "obbligatorio": true
+}
+
+### Disattiva corso creato
+PUT {{baseUrl}}/corsi/{{creaCorso.response.body.id}}/disattiva
+Authorization: Bearer {{tokenReferente}}
+Accept: application/json
+
+### Riattiva corso creato
+PUT {{baseUrl}}/corsi/{{creaCorso.response.body.id}}/riattiva
+Authorization: Bearer {{tokenReferente}}
+Accept: application/json
+
+### Elimina corso con assegnazioni collegate (atteso 409)
+DELETE {{baseUrl}}/corsi/1
+Authorization: Bearer {{tokenReferente}}
+Accept: application/json
+
+### Elimina corso senza assegnazioni (es. corso creato sopra o ID 11 del seed - atteso 200)
+DELETE {{baseUrl}}/corsi/{{creaCorso.response.body.id}}
+Authorization: Bearer {{tokenReferente}}
+Accept: application/json
+
+### =========================================================
+### ASSEGNAZIONI CORSI
+### =========================================================
+
+### Elenco assegnazioni (Referente vede tutte)
+GET {{baseUrl}}/assegnazioni-corsi
+Authorization: Bearer {{tokenReferente}}
+Accept: application/json
+
+### Elenco assegnazioni filtrate (Referente)
+GET {{baseUrl}}/assegnazioni-corsi?stato=Assegnato&categoria_id=4
+Authorization: Bearer {{tokenReferente}}
+Accept: application/json
+
+### Elenco assegnazioni come Dipendente (solo le proprie - Mario Rossi)
+GET {{baseUrl}}/assegnazioni-corsi
+Authorization: Bearer {{tokenDipendente}}
+Accept: application/json
+
+### Dettaglio assegnazione
+GET {{baseUrl}}/assegnazioni-corsi/4
+Authorization: Bearer {{tokenDipendente}}
+Accept: application/json
+
+### Crea nuova assegnazione (solo Referente Academy - atteso 201)
+# Mario Rossi (id=3), Corso Pilota Blockchain (id=11)
+# @name creaAssegnazione
+POST {{baseUrl}}/assegnazioni-corsi
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "corso_id": 11,
+  "utente_id": 3,
+  "data_assegnazione": "2026-12-10",
+  "data_scadenza": "2026-12-31"
+}
+
+### Modifica scadenza assegnazione (solo Referente Academy)
+PUT {{baseUrl}}/assegnazioni-corsi/{{creaAssegnazione.response.body.id}}
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "data_scadenza": "2027-01-15"
+}
+
+### Completa assegnazione come Dipendente assegnatario (atteso 200)
+PUT {{baseUrl}}/assegnazioni-corsi/{{creaAssegnazione.response.body.id}}/completa
+Authorization: Bearer {{tokenDipendente}}
+Accept: application/json
+
+### Annulla assegnazione (usa id=4 se ancora Assegnato o creane una nuova)
+# @name creaAssegnazioneDaAnnullare
+POST {{baseUrl}}/assegnazioni-corsi
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "corso_id": 11,
+  "utente_id": 8,
+  "data_assegnazione": "2026-12-10",
+  "data_scadenza": "2026-12-31"
+}
+
+### Annulla assegnazione creata (solo Referente Academy - atteso 200)
+PUT {{baseUrl}}/assegnazioni-corsi/{{creaAssegnazioneDaAnnullare.response.body.id}}/annulla
+Authorization: Bearer {{tokenReferente}}
+Accept: application/json
+
+### Elimina assegnazione creata (solo Referente Academy - atteso 200)
+DELETE {{baseUrl}}/assegnazioni-corsi/{{creaAssegnazioneDaAnnullare.response.body.id}}
+Authorization: Bearer {{tokenReferente}}
+Accept: application/json
+
+### =========================================================
+### STATISTICHE (SOLO REFERENTE ACADEMY)
+### =========================================================
+
+### Riepilogo statistiche completo
+GET {{baseUrl}}/statistiche/riepilogo
+Authorization: Bearer {{tokenReferente}}
+Accept: application/json
+
+### Riepilogo filtrato per mese e categoria
+GET {{baseUrl}}/statistiche/riepilogo?mese=2026-12&categoria_id=1
+Authorization: Bearer {{tokenReferente}}
+Accept: application/json
+
+### Solo KPI
+GET {{baseUrl}}/statistiche/kpi
+Authorization: Bearer {{tokenReferente}}
+Accept: application/json
+
+### Accesso statistiche come Dipendente (atteso 403)
+GET {{baseUrl}}/statistiche/riepilogo
+Authorization: Bearer {{tokenDipendente}}
+Accept: application/json
