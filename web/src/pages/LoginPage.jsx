@@ -55,7 +55,7 @@ export default function LoginPage() {
               className="input"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="nome.cognome@azienda.example"
+              placeholder="nome.cognome@academycorp.it"
               required
             />
           </div>

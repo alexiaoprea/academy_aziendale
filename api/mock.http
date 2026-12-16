@@ -1,6 +1,6 @@
 @baseUrl = http://localhost:3000/api
-@emailDipendente = mario.rossi@azienda.example
-@emailReferente = laura.bianchi@azienda.example
+@emailDipendente = matteo.lombardi@academycorp.it
+@emailReferente = chiara.moretti@academycorp.it
 @password = Password123!
 @tokenDipendente = {{loginDipendente.response.body.token}}
 @tokenReferente = {{loginReferente.response.body.token}}
@@ -15,9 +15,9 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "nome": "Anna",
-  "cognome": "Gallo",
-  "email": "anna.gallo.{{$timestamp}}@azienda.example",
+  "nome": "Beatrice",
+  "cognome": "Conti",
+  "email": "beatrice.conti.{{$timestamp}}@academycorp.it",
   "password": "Password123!"
 }
 
@@ -185,7 +185,7 @@ GET {{baseUrl}}/assegnazioni-corsi?stato=Assegnato&categoria_id=4
 Authorization: Bearer {{tokenReferente}}
 Accept: application/json
 
-### Elenco assegnazioni come Dipendente (solo le proprie - Mario Rossi)
+### Elenco assegnazioni come Dipendente (solo le proprie - Matteo Lombardi)
 GET {{baseUrl}}/assegnazioni-corsi
 Authorization: Bearer {{tokenDipendente}}
 Accept: application/json
@@ -196,7 +196,7 @@ Authorization: Bearer {{tokenDipendente}}
 Accept: application/json
 
 ### Crea nuova assegnazione (solo Referente Academy - atteso 201)
-# Mario Rossi (id=3), Corso Pilota Blockchain (id=11)
+# Matteo Lombardi (id=3), Corso Pilota Blockchain (id=11)
 # @name creaAssegnazione
 POST {{baseUrl}}/assegnazioni-corsi
 Authorization: Bearer {{tokenReferente}}

@@ -1,7 +1,12 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './AuthContext.jsx';
+import Layout from './components/Layout.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
+import CatalogoPage from './pages/CatalogoPage.jsx';
+import DipendenteAssegnazioniPage from './pages/DipendenteAssegnazioniPage.jsx';
+import ReferenteAssegnazioniPage from './pages/ReferenteAssegnazioniPage.jsx';
+import StatistichePage from './pages/StatistichePage.jsx';
 
 function homePerRuolo(ruolo) {
   return ruolo === 'Referente Academy' ? '/referente/statistiche' : '/dipendente/assegnazioni';
@@ -14,26 +19,12 @@ function SoloOspiti({ children }) {
   return children;
 }
 
-function AreaTemporanea() {
-  const { utente, logout } = useAuth();
+function RichiediRuolo({ ruolo }) {
+  const { utente, caricamento } = useAuth();
+  if (caricamento) return <div className="auth-shell">Caricamento...</div>;
   if (!utente) return <Navigate to="/login" replace />;
-
-  return (
-    <div className="auth-shell">
-      <div className="auth-card">
-        <div className="auth-brand">
-          <div className="auth-brand-title">Academy Aziendale</div>
-          <div className="auth-brand-sub">Sessione attiva</div>
-        </div>
-        <h1 className="auth-title">
-          Ciao, {utente.nome} {utente.cognome}
-        </h1>
-        <button type="button" className="btn btn-secondary" onClick={logout}>
-          Esci
-        </button>
-      </div>
-    </div>
-  );
+  if (ruolo && utente.ruolo !== ruolo) return <Navigate to={homePerRuolo(utente.ruolo)} replace />;
+  return <Layout />;
 }
 
 export default function App() {
@@ -62,8 +53,16 @@ export default function App() {
         }
       />
 
-      <Route path="/dipendente/*" element={<AreaTemporanea />} />
-      <Route path="/referente/*" element={<AreaTemporanea />} />
+      <Route element={<RichiediRuolo ruolo="Dipendente" />}>
+        <Route path="/dipendente/assegnazioni" element={<DipendenteAssegnazioniPage />} />
+        <Route path="/dipendente/catalogo" element={<CatalogoPage />} />
+      </Route>
+
+      <Route element={<RichiediRuolo ruolo="Referente Academy" />}>
+        <Route path="/referente/statistiche" element={<StatistichePage />} />
+        <Route path="/referente/assegnazioni" element={<ReferenteAssegnazioniPage />} />
+        <Route path="/referente/catalogo" element={<CatalogoPage />} />
+      </Route>
 
       <Route
         path="*"

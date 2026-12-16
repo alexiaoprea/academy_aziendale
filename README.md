@@ -109,9 +109,9 @@ npm run dev
 
 La password per tutti gli utenti di esempio è `Password123!`:
 
-- **Referente Academy**: `laura.bianchi@azienda.example`, `marco.ferri@azienda.example`
-- **Dipendente**: `mario.rossi@azienda.example`, `giulia.verdi@azienda.example`, `luca.esposito@azienda.example`, `sara.colombo@azienda.example`, `paolo.ricci@azienda.example`
-- **Dipendente senza corsi assegnati**: `elena.marino@azienda.example`
+- **Referente Academy**: `chiara.moretti@academycorp.it`, `davide.santoro@academycorp.it`
+- **Dipendente**: `matteo.lombardi@academycorp.it`, `federica.deluca@academycorp.it`, `simone.barbieri@academycorp.it`, `valentina.greco@academycorp.it`, `andrea.rinaldi@academycorp.it`
+- **Dipendente senza corsi assegnati**: `martina.cattaneo@academycorp.it`
 
 ---
 

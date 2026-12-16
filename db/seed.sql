@@ -7,10 +7,10 @@
 -- (hash bcrypt con costo 12)
 --
 -- Utenti:
---   Referenti Academy: laura.bianchi@azienda.example, marco.ferri@azienda.example
---   Dipendenti:        mario.rossi, giulia.verdi, luca.esposito, sara.colombo,
---                      paolo.ricci (@azienda.example)
---                      elena.marino@azienda.example (nessun corso assegnato - test elenco vuoto)
+--   Referenti Academy: chiara.moretti@academycorp.it, davide.santoro@academycorp.it
+--   Dipendenti:        matteo.lombardi, federica.deluca, simone.barbieri,
+--                      valentina.greco, andrea.rinaldi (@academycorp.it)
+--                      martina.cattaneo@academycorp.it (nessun corso assegnato - test elenco vuoto)
 -- =====================================================================
 
 BEGIN;
@@ -22,14 +22,14 @@ TRUNCATE assegnazioni_corsi, corsi, categorie_corso, utenti RESTART IDENTITY CAS
 -- Utenti
 -- ---------------------------------------------------------------------
 INSERT INTO utenti (nome, cognome, email, password_hash, ruolo) VALUES
-  ('Laura', 'Bianchi',  'laura.bianchi@azienda.example', '$2a$12$alvKs7gYG3Fm/CS6HPdAgOOHXaDVcOmHZng.yRuqSpkFMZYQht7bq', 'Referente Academy'),
-  ('Marco', 'Ferri',    'marco.ferri@azienda.example',   '$2a$12$V/hu0XnTK/.vMmNH6aQUkeIVq11UCUOMKi6ldYo6Yo/cPnCcsJK3.', 'Referente Academy'),
-  ('Mario', 'Rossi',    'mario.rossi@azienda.example',   '$2a$12$0.2lKXVy15CaZvFuKABmNO2jVrivKAMeXFb/EXAkGQMqfiLjNcPXG', 'Dipendente'),
-  ('Giulia','Verdi',    'giulia.verdi@azienda.example',  '$2a$12$AmGQZhj4j2aOMNQ9e/CsuOYLzHbxe4G51ZOG7DAb22N4FXjmzFTIe', 'Dipendente'),
-  ('Luca',  'Esposito', 'luca.esposito@azienda.example', '$2a$12$F4y3zKQP0IZeaav07waANenMAJ6BPxjwqcTMsq8Z47vPR1iuIQKom', 'Dipendente'),
-  ('Sara',  'Colombo',  'sara.colombo@azienda.example',  '$2a$12$TXrsMAO1kMSuf/1V05M1YeISdeNJxJG1/Iwfm7iEzw3BlPKhNiJEG', 'Dipendente'),
-  ('Paolo', 'Ricci',    'paolo.ricci@azienda.example',   '$2a$12$9X53pOKYwLy.MlMK2wiYA.Tl5rSEhLzcFAFyPDf4Q6YxRu66zp6YW', 'Dipendente'),
-  ('Elena', 'Marino',   'elena.marino@azienda.example',  '$2a$12$/mh2BxA78z.l0hHM3qSk9.S.qErJCbQbaSfE/WUayF2BDiJgLKNpu', 'Dipendente');
+  ('Chiara',    'Moretti',  'chiara.moretti@academycorp.it',   '$2a$12$alvKs7gYG3Fm/CS6HPdAgOOHXaDVcOmHZng.yRuqSpkFMZYQht7bq', 'Referente Academy'),
+  ('Davide',    'Santoro',  'davide.santoro@academycorp.it',   '$2a$12$V/hu0XnTK/.vMmNH6aQUkeIVq11UCUOMKi6ldYo6Yo/cPnCcsJK3.', 'Referente Academy'),
+  ('Matteo',    'Lombardi', 'matteo.lombardi@academycorp.it',  '$2a$12$0.2lKXVy15CaZvFuKABmNO2jVrivKAMeXFb/EXAkGQMqfiLjNcPXG', 'Dipendente'),
+  ('Federica',  'De Luca',  'federica.deluca@academycorp.it',  '$2a$12$AmGQZhj4j2aOMNQ9e/CsuOYLzHbxe4G51ZOG7DAb22N4FXjmzFTIe', 'Dipendente'),
+  ('Simone',    'Barbieri', 'simone.barbieri@academycorp.it',  '$2a$12$F4y3zKQP0IZeaav07waANenMAJ6BPxjwqcTMsq8Z47vPR1iuIQKom', 'Dipendente'),
+  ('Valentina', 'Greco',    'valentina.greco@academycorp.it',  '$2a$12$TXrsMAO1kMSuf/1V05M1YeISdeNJxJG1/Iwfm7iEzw3BlPKhNiJEG', 'Dipendente'),
+  ('Andrea',    'Rinaldi',  'andrea.rinaldi@academycorp.it',   '$2a$12$9X53pOKYwLy.MlMK2wiYA.Tl5rSEhLzcFAFyPDf4Q6YxRu66zp6YW', 'Dipendente'),
+  ('Martina',   'Cattaneo', 'martina.cattaneo@academycorp.it', '$2a$12$/mh2BxA78z.l0hHM3qSk9.S.qErJCbQbaSfE/WUayF2BDiJgLKNpu', 'Dipendente');
 
 -- ---------------------------------------------------------------------
 -- Categorie corsi
@@ -74,35 +74,35 @@ SELECT u.utente_id,
        v.stato,
        v.data_completamento::date
 FROM (VALUES
-  -- Mario Rossi (Completati, Assegnati in corso, Scaduto)
-  ('mario.rossi@azienda.example',   'Sicurezza sul lavoro D.Lgs. 81/08', 'laura.bianchi@azienda.example', '2026-09-01', '2026-09-30', 'Completato', '2026-09-18'),
-  ('mario.rossi@azienda.example',   'GDPR e Privacy aziendale',          'laura.bianchi@azienda.example', '2026-10-05', '2026-10-31', 'Completato', '2026-10-20'),
-  ('mario.rossi@azienda.example',   'Architetture REST e Node.js',       'marco.ferri@azienda.example',   '2026-11-02', '2026-11-30', 'Scaduto',    NULL),
-  ('mario.rossi@azienda.example',   'Docker e Containerizzazione',       'marco.ferri@azienda.example',   '2026-12-01', '2026-12-28', 'Assegnato',  NULL),
+  -- Matteo Lombardi (Completati, Assegnati in corso, Scaduto)
+  ('matteo.lombardi@academycorp.it', 'Sicurezza sul lavoro D.Lgs. 81/08', 'chiara.moretti@academycorp.it', '2026-09-01', '2026-09-30', 'Completato', '2026-09-18'),
+  ('matteo.lombardi@academycorp.it', 'GDPR e Privacy aziendale',          'chiara.moretti@academycorp.it', '2026-10-05', '2026-10-31', 'Completato', '2026-10-20'),
+  ('matteo.lombardi@academycorp.it', 'Architetture REST e Node.js',       'davide.santoro@academycorp.it', '2026-11-02', '2026-11-30', 'Scaduto',    NULL),
+  ('matteo.lombardi@academycorp.it', 'Docker e Containerizzazione',       'davide.santoro@academycorp.it', '2026-12-01', '2026-12-28', 'Assegnato',  NULL),
 
-  -- Giulia Verdi (Completati, Annullato, Assegnato)
-  ('giulia.verdi@azienda.example',  'Sicurezza sul lavoro D.Lgs. 81/08', 'laura.bianchi@azienda.example', '2026-09-01', '2026-09-30', 'Completato', '2026-09-12'),
-  ('giulia.verdi@azienda.example',  'Frontend Moderno con React',        'marco.ferri@azienda.example',   '2026-10-10', '2026-11-15', 'Completato', '2026-11-04'),
-  ('giulia.verdi@azienda.example',  'Corso Legacy AngularJS (Deprecato)','marco.ferri@azienda.example',   '2026-10-12', '2026-11-20', 'Annullato',  NULL),
-  ('giulia.verdi@azienda.example',  'Introduzione all''AI Generativa',   'laura.bianchi@azienda.example', '2026-12-03', '2026-12-30', 'Assegnato',  NULL),
+  -- Federica De Luca (Completati, Annullato, Assegnato)
+  ('federica.deluca@academycorp.it', 'Sicurezza sul lavoro D.Lgs. 81/08', 'chiara.moretti@academycorp.it', '2026-09-01', '2026-09-30', 'Completato', '2026-09-12'),
+  ('federica.deluca@academycorp.it', 'Frontend Moderno con React',        'davide.santoro@academycorp.it', '2026-10-10', '2026-11-15', 'Completato', '2026-11-04'),
+  ('federica.deluca@academycorp.it', 'Corso Legacy AngularJS (Deprecato)','davide.santoro@academycorp.it', '2026-10-12', '2026-11-20', 'Annullato',  NULL),
+  ('federica.deluca@academycorp.it', 'Introduzione all''AI Generativa',   'chiara.moretti@academycorp.it', '2026-12-03', '2026-12-30', 'Assegnato',  NULL),
 
-  -- Luca Esposito (Completati e Scaduti su più categorie)
-  ('luca.esposito@azienda.example', 'GDPR e Privacy aziendale',          'laura.bianchi@azienda.example', '2026-09-10', '2026-10-10', 'Completato', '2026-09-29'),
-  ('luca.esposito@azienda.example', 'Comunicazione Efficace e Feedback', 'laura.bianchi@azienda.example', '2026-10-15', '2026-11-15', 'Completato', '2026-11-10'),
-  ('luca.esposito@azienda.example', 'Cybersecurity Awareness',           'marco.ferri@azienda.example',   '2026-11-05', '2026-11-25', 'Scaduto',    NULL),
-  ('luca.esposito@azienda.example', 'Time Management e Priorità',        'laura.bianchi@azienda.example', '2026-12-02', '2026-12-22', 'Assegnato',  NULL),
+  -- Simone Barbieri (Completati e Scaduti su più categorie)
+  ('simone.barbieri@academycorp.it', 'GDPR e Privacy aziendale',          'chiara.moretti@academycorp.it', '2026-09-10', '2026-10-10', 'Completato', '2026-09-29'),
+  ('simone.barbieri@academycorp.it', 'Comunicazione Efficace e Feedback', 'chiara.moretti@academycorp.it', '2026-10-15', '2026-11-15', 'Completato', '2026-11-10'),
+  ('simone.barbieri@academycorp.it', 'Cybersecurity Awareness',           'davide.santoro@academycorp.it', '2026-11-05', '2026-11-25', 'Scaduto',    NULL),
+  ('simone.barbieri@academycorp.it', 'Time Management e Priorità',        'chiara.moretti@academycorp.it', '2026-12-02', '2026-12-22', 'Assegnato',  NULL),
 
-  -- Sara Colombo (Alto tasso di completamento)
-  ('sara.colombo@azienda.example',  'Sicurezza sul lavoro D.Lgs. 81/08', 'laura.bianchi@azienda.example', '2026-09-05', '2026-10-05', 'Completato', '2026-09-22'),
-  ('sara.colombo@azienda.example',  'Cybersecurity Awareness',           'laura.bianchi@azienda.example', '2026-10-01', '2026-10-30', 'Completato', '2026-10-14'),
-  ('sara.colombo@azienda.example',  'Introduzione all''AI Generativa',   'marco.ferri@azienda.example',   '2026-11-10', '2026-12-05', 'Completato', '2026-11-28'),
-  ('sara.colombo@azienda.example',  'Comunicazione Efficace e Feedback', 'laura.bianchi@azienda.example', '2026-12-04', '2026-12-29', 'Assegnato',  NULL),
+  -- Valentina Greco (Alto tasso di completamento)
+  ('valentina.greco@academycorp.it', 'Sicurezza sul lavoro D.Lgs. 81/08', 'chiara.moretti@academycorp.it', '2026-09-05', '2026-10-05', 'Completato', '2026-09-22'),
+  ('valentina.greco@academycorp.it', 'Cybersecurity Awareness',           'chiara.moretti@academycorp.it', '2026-10-01', '2026-10-30', 'Completato', '2026-10-14'),
+  ('valentina.greco@academycorp.it', 'Introduzione all''AI Generativa',   'davide.santoro@academycorp.it', '2026-11-10', '2026-12-05', 'Completato', '2026-11-28'),
+  ('valentina.greco@academycorp.it', 'Comunicazione Efficace e Feedback', 'chiara.moretti@academycorp.it', '2026-12-04', '2026-12-29', 'Assegnato',  NULL),
 
-  -- Paolo Ricci (Mix di stati)
-  ('paolo.ricci@azienda.example',   'GDPR e Privacy aziendale',          'marco.ferri@azienda.example',   '2026-09-15', '2026-10-15', 'Scaduto',    NULL),
-  ('paolo.ricci@azienda.example',   'Docker e Containerizzazione',       'marco.ferri@azienda.example',   '2026-10-20', '2026-11-30', 'Completato', '2026-11-18'),
-  ('paolo.ricci@azienda.example',   'Architetture REST e Node.js',       'marco.ferri@azienda.example',   '2026-11-12', '2026-12-10', 'Annullato',  NULL),
-  ('paolo.ricci@azienda.example',   'Cybersecurity Awareness',           'laura.bianchi@azienda.example', '2026-12-01', '2026-12-20', 'Assegnato',  NULL)
+  -- Andrea Rinaldi (Mix di stati)
+  ('andrea.rinaldi@academycorp.it',  'GDPR e Privacy aziendale',          'davide.santoro@academycorp.it', '2026-09-15', '2026-10-15', 'Scaduto',    NULL),
+  ('andrea.rinaldi@academycorp.it',  'Docker e Containerizzazione',       'davide.santoro@academycorp.it', '2026-10-20', '2026-11-30', 'Completato', '2026-11-18'),
+  ('andrea.rinaldi@academycorp.it',  'Architetture REST e Node.js',       'davide.santoro@academycorp.it', '2026-11-12', '2026-12-10', 'Annullato',  NULL),
+  ('andrea.rinaldi@academycorp.it',  'Cybersecurity Awareness',           'chiara.moretti@academycorp.it', '2026-12-01', '2026-12-20', 'Assegnato',  NULL)
 ) AS v(email_dipendente, titolo_corso, email_referente, data_assegnazione, data_scadenza, stato, data_completamento)
 JOIN utenti u           ON u.email = v.email_dipendente
 JOIN corsi co           ON co.titolo = v.titolo_corso

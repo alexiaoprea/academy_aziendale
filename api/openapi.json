@@ -3,7 +3,7 @@
   "info": {
     "title": "Academy Aziendale API",
     "version": "1.0.0",
-    "description": "API REST per la gestione di percorsi formativi interni: autenticazione JWT, catalogo corsi, categorie, assegnazioni e statistiche. Utenti seed (password `Password123!`): Referente `laura.bianchi@azienda.example`, Dipendente `mario.rossi@azienda.example`."
+    "description": "API REST per la gestione di percorsi formativi interni: autenticazione JWT, catalogo corsi, categorie, assegnazioni e statistiche. Utenti seed (password `Password123!`): Referente `chiara.moretti@academycorp.it`, Dipendente `matteo.lombardi@academycorp.it`."
   },
   "servers": [
     {
@@ -37,9 +37,9 @@
         "type": "object",
         "properties": {
           "id": { "type": "integer", "example": 3 },
-          "nome": { "type": "string", "example": "Mario" },
-          "cognome": { "type": "string", "example": "Rossi" },
-          "email": { "type": "string", "format": "email", "example": "mario.rossi@azienda.example" },
+          "nome": { "type": "string", "example": "Matteo" },
+          "cognome": { "type": "string", "example": "Lombardi" },
+          "email": { "type": "string", "format": "email", "example": "matteo.lombardi@academycorp.it" },
           "ruolo": { "type": "string", "enum": ["Dipendente", "Referente Academy"] }
         }
       },
@@ -47,9 +47,9 @@
         "type": "object",
         "properties": {
           "id": { "type": "integer", "example": 3 },
-          "nome": { "type": "string", "example": "Mario" },
-          "cognome": { "type": "string", "example": "Rossi" },
-          "email": { "type": "string", "format": "email", "example": "mario.rossi@azienda.example" }
+          "nome": { "type": "string", "example": "Matteo" },
+          "cognome": { "type": "string", "example": "Lombardi" },
+          "email": { "type": "string", "format": "email", "example": "matteo.lombardi@academycorp.it" }
         }
       },
       "Categoria": {
@@ -139,9 +139,9 @@
                 "type": "object",
                 "required": ["nome", "cognome", "email", "password"],
                 "properties": {
-                  "nome": { "type": "string", "example": "Anna" },
-                  "cognome": { "type": "string", "example": "Gallo" },
-                  "email": { "type": "string", "format": "email", "example": "anna.gallo@azienda.example" },
+                  "nome": { "type": "string", "example": "Beatrice" },
+                  "cognome": { "type": "string", "example": "Conti" },
+                  "email": { "type": "string", "format": "email", "example": "beatrice.conti@academycorp.it" },
                   "password": { "type": "string", "minLength": 8, "example": "Password123!" }
                 }
               }
@@ -167,7 +167,7 @@
                 "type": "object",
                 "required": ["email", "password"],
                 "properties": {
-                  "email": { "type": "string", "format": "email", "example": "laura.bianchi@azienda.example" },
+                  "email": { "type": "string", "format": "email", "example": "chiara.moretti@academycorp.it" },
                   "password": { "type": "string", "example": "Password123!" }
                 }
               }
